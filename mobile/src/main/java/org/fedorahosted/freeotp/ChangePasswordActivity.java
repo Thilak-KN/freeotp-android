@@ -108,7 +108,13 @@ public class ChangePasswordActivity extends AppCompatActivity {
                 try {
                     // Verify if the old password matches the masterkey in local database
                     // Then Use new password to generate the masterkey and store in local database
-                    mTokenBackup.changeBackupPassword(oldPassword, newPassword);
+                    if(mTokenBackup.changeBackupPassword(oldPassword, newPassword)){
+                        // toast message that password successfully changed
+                        Log.i(LOGTAG, "Backup password changed!");
+                    } else {
+                        // toast message that password change failed
+                        Log.i(LOGTAG, "Backup password change Failed!");
+                    }
                 } catch (Exception e){
                     Log.e(LOGTAG, "Exception", e);
                 }

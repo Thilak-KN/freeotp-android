@@ -19,7 +19,7 @@ public final class MasterKey {
     private static final int ITERATIONS = 100000;
     private static final int BYTES = 32;
 
-    private final EncryptedKey mEncryptedKey;
+    private EncryptedKey mEncryptedKey;
     private final String mAlgorithm;
     private final int mIterations;
     private final byte[] mSalt;
@@ -70,5 +70,19 @@ public final class MasterKey {
             IllegalBlockSizeException, NoSuchPaddingException, InvalidKeyException,
             InvalidKeySpecException, IOException {
         return decrypt(new PBEKeySpec(pwd.toCharArray(), mSalt, mIterations, mSalt.length * 8));
+    }
+
+    public static MasterKey rotateMasterKey(MasterKey oldMk, String oldPwd, String newPwd) throws IllegalBlockSizeException,
+            NoSuchPaddingException, NoSuchAlgorithmException, BadPaddingException,
+            InvalidKeySpecException, IOException, InvalidKeyException, InvalidAlgorithmParameterException {
+        PBEKeySpec newSpec = new PBEKeySpec(newPwd.toCharArray(), oldMk.mSalt, oldMk.mIterations, oldMk.mSalt.length * 8);
+        MasterKey newMk = new MasterKey(newSpec);
+
+        SecretKeyFactory skf = getSecretKeyFactory();
+        SecretKey newPwdSecret = skf.generateSecret(newSpec);
+
+        SecretKey oldSecretKey = oldMk.decrypt(oldPwd);
+        newMk.mEncryptedKey = EncryptedKey.encrypt(newPwdSecret, oldSecretKey);
+        return newMk;
     }
 }

@@ -282,8 +282,8 @@ public class TokenPersistence {
 
         // Get the master key from the Backup (shared preference)
         String masterKeyJson = mBackups.getString(MASTER, null);
-        MasterKey mk = new Gson().fromJson(masterKeyJson, MasterKey.class);
-        SecretKey decryptedMasterKey = mk.decrypt(oldPassword);
+        MasterKey oldMk = new Gson().fromJson(masterKeyJson, MasterKey.class);
+        SecretKey decryptedMasterKey = oldMk.decrypt(oldPassword);
 
         // NOTE: We can't use PURPOSE_WRAP here because there is no wrap-only granularity.
         KeyProtection kp = new KeyProtection.Builder(KeyProperties.PURPOSE_ENCRYPT)
@@ -299,8 +299,9 @@ public class TokenPersistence {
         }
 
         // Generate new Master key, store it in keystore and shared preference (backup) like provision() fn does
+        MasterKey newMk = MasterKey.rotateMasterKey(oldMk, oldPassword, newPassword);
         // Store the newly created ciphertext of the master key (random raw bytes) in the shared preferences.
-        return mBackups.edit().putString(MASTER, new Gson().toJson(mk)).commit();
+        return mBackups.edit().putString(MASTER, new Gson().toJson(newMk)).commit();
 
     }
 }
