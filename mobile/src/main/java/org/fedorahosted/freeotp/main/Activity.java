@@ -55,6 +55,7 @@ import android.widget.Toast;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
+import org.fedorahosted.freeotp.ChangePasswordActivity;
 import org.fedorahosted.freeotp.Code;
 import org.fedorahosted.freeotp.TokenIcon;
 import org.fedorahosted.freeotp.ManualAdd;
@@ -540,6 +541,12 @@ public class Activity extends AppCompatActivity
                 restoreIntent.setType("*/*");
                 mRestoreSaveLauncher.launch(restoreIntent);
 
+                return true;
+
+            case R.id.action_change_backup_pwd:
+                Log.d(LOGTAG, "action_change_backup_pwd case called");
+                Intent intent = new Intent(this, ChangePasswordActivity.class);
+                startActivity(intent);
                 return true;
 
             default:

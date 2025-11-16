@@ -53,7 +53,7 @@ public final class MasterKey {
             InvalidKeyException, InvalidKeySpecException, IOException {
         byte[] salt = new byte[BYTES];
         new SecureRandom().nextBytes(salt);
-        return new MasterKey(new PBEKeySpec(pwd.toCharArray(), salt, ITERATIONS, BYTES * 8));
+        return new MasterKey(new PBEKeySpec(pwd.toCharArray(), salt, ITERATIONS, salt.length * 8));
     }
 
     private SecretKey decrypt(PBEKeySpec spec) throws NoSuchAlgorithmException,

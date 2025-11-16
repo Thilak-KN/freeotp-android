@@ -123,5 +123,10 @@
     <string name="keystore_image">keystore image</string>
     <string name="android_keystore_title">Android Keystore</string>
     <string name="menu_title">Menu</string>
+    <string name="change_backup_pwd_title">Change Backup Password</string>
+    <string name="change_password_info">In case of old password is breached or exposed, you can change the password that is used to encrypt your backup to reduce security risks</string>
+    <string name="old_password">Enter Old Password</string>
+    <string name="new_password">Enter New Password</string>
+    <string name="new_password_confirm">Confirm New Password</string>
 
 </resources>

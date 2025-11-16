@@ -77,6 +77,13 @@
                 android:visible="true"
                 app:showAsAction="always" />
             <item
+                android:id="@+id/action_change_backup_pwd"
+                android:orderInCategory="100"
+                android:icon="@drawable/ic_restore"
+                android:title="@string/change_backup_pwd_title"
+                android:visible="true"
+                app:showAsAction="always" />
+            <item
                 android:id="@+id/action_clipboard"
                 android:orderInCategory="100"
                 android:icon="@drawable/ic_check_box_blank"

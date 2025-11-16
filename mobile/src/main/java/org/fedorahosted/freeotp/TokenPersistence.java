@@ -273,4 +273,34 @@ public class TokenPersistence {
                 }
             }
     }
+
+    // This function call must be atomic
+    public boolean changeBackupPassword(String oldPassword, String newPassword)
+            throws BadPaddingException, NoSuchAlgorithmException, IllegalBlockSizeException,
+            IOException, NoSuchPaddingException, InvalidKeyException, InvalidKeySpecException,
+            InvalidAlgorithmParameterException, KeyStoreException {
+
+        // Get the master key from the Backup (shared preference)
+        String masterKeyJson = mBackups.getString(MASTER, null);
+        MasterKey mk = new Gson().fromJson(masterKeyJson, MasterKey.class);
+        SecretKey decryptedMasterKey = mk.decrypt(oldPassword);
+
+        // NOTE: We can't use PURPOSE_WRAP here because there is no wrap-only granularity.
+        KeyProtection kp = new KeyProtection.Builder(KeyProperties.PURPOSE_ENCRYPT)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .build();
+        // Get the Master key from Android keystore
+        KeyStore.SecretKeyEntry decryptedMasterKeyEntry = mKeyStore.getEntry(MASTER, kp);
+
+        // Compare the master keys from keystore and backup, if equal proceed; else throw exception
+        if(!decryptedMasterKeyEntry.getSecretKey().equals(decryptedMasterKey)){
+            throw new BadPasswordException();
+        }
+
+        // Generate new Master key, store it in keystore and shared preference (backup) like provision() fn does
+        // Store the newly created ciphertext of the master key (random raw bytes) in the shared preferences.
+        return mBackups.edit().putString(MASTER, new Gson().toJson(mk)).commit();
+
+    }
 }
