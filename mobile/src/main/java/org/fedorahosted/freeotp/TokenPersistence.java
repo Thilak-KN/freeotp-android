@@ -275,7 +275,7 @@ public class TokenPersistence {
             }
     }
 
-    // This function call must be atomic
+    // TODO: This function call must be atomic
     public boolean changeBackupPassword(String oldPassword, String newPassword)
             throws BadPaddingException, NoSuchAlgorithmException, IllegalBlockSizeException,
             IOException, NoSuchPaddingException, InvalidKeyException, InvalidKeySpecException,
