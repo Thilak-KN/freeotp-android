@@ -31,6 +31,7 @@ import java.security.Key;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableEntryException;
 import java.security.cert.CertificateException;
 import java.security.spec.InvalidKeySpecException;
 import java.util.ArrayList;
@@ -278,7 +279,7 @@ public class TokenPersistence {
     public boolean changeBackupPassword(String oldPassword, String newPassword)
             throws BadPaddingException, NoSuchAlgorithmException, IllegalBlockSizeException,
             IOException, NoSuchPaddingException, InvalidKeyException, InvalidKeySpecException,
-            InvalidAlgorithmParameterException, KeyStoreException {
+            InvalidAlgorithmParameterException, KeyStoreException, BadPasswordException, UnrecoverableEntryException {
 
         // Get the master key from the Backup (shared preference)
         String masterKeyJson = mBackups.getString(MASTER, null);
@@ -291,7 +292,7 @@ public class TokenPersistence {
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .build();
         // Get the Master key from Android keystore
-        KeyStore.SecretKeyEntry decryptedMasterKeyEntry = mKeyStore.getEntry(MASTER, kp);
+        KeyStore.SecretKeyEntry decryptedMasterKeyEntry = (KeyStore.SecretKeyEntry) mKeyStore.getEntry(MASTER, kp);
 
         // Compare the master keys from keystore and backup, if equal proceed; else throw exception
         if(!decryptedMasterKeyEntry.getSecretKey().equals(decryptedMasterKey)){
