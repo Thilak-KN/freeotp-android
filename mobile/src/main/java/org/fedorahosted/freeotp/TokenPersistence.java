@@ -37,6 +37,7 @@ import java.security.spec.InvalidKeySpecException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.IllegalBlockSizeException;
@@ -276,7 +277,7 @@ public class TokenPersistence {
     }
 
     // TODO: This function call must be atomic
-    public boolean changeBackupPassword(String oldPassword, String newPassword)
+    public synchronized boolean changeBackupPassword(String oldPassword, String newPassword)
             throws BadPaddingException, NoSuchAlgorithmException, IllegalBlockSizeException,
             IOException, NoSuchPaddingException, InvalidKeyException, InvalidKeySpecException,
             InvalidAlgorithmParameterException, KeyStoreException, BadPasswordException, UnrecoverableEntryException {
@@ -285,24 +286,16 @@ public class TokenPersistence {
         String masterKeyJson = mBackups.getString(MASTER, null);
         MasterKey oldMk = new Gson().fromJson(masterKeyJson, MasterKey.class);
         SecretKey decryptedMasterKey = oldMk.decrypt(oldPassword);
+        // catch any exception above to say that it is Bad Password
 
-        // NOTE: We can't use PURPOSE_WRAP here because there is no wrap-only granularity.
-        KeyProtection kp = new KeyProtection.Builder(KeyProperties.PURPOSE_ENCRYPT)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .build();
-        // Get the Master key from Android keystore
-        KeyStore.SecretKeyEntry decryptedMasterKeyEntry = (KeyStore.SecretKeyEntry) mKeyStore.getEntry(MASTER, kp);
-
-        // Compare the master keys from keystore and backup, if equal proceed; else throw exception
-        if(!decryptedMasterKeyEntry.getSecretKey().equals(decryptedMasterKey)){
-            throw new BadPasswordException();
-        }
-
+        MasterKey newMk = null;
         // Generate new Master key, store it in keystore and shared preference (backup) like provision() fn does
-        MasterKey newMk = MasterKey.rotateMasterKey(oldMk, oldPassword, newPassword);
+        try {
+            newMk = MasterKey.rotateMasterKey(oldMk, oldPassword, newPassword);
+        } catch (Exception e){
+            Log.e(LOGTAG, "Bad Password");
+        }
         // Store the newly created ciphertext of the master key (random raw bytes) in the shared preferences.
         return mBackups.edit().putString(MASTER, new Gson().toJson(newMk)).commit();
-
     }
 }

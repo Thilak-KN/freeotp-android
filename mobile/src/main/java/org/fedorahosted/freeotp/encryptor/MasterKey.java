@@ -19,7 +19,7 @@ public final class MasterKey {
     private static final int ITERATIONS = 100000;
     private static final int BYTES = 32;
 
-    private EncryptedKey mEncryptedKey;
+    private final EncryptedKey mEncryptedKey;
     private final String mAlgorithm;
     private final int mIterations;
     private final byte[] mSalt;
@@ -40,6 +40,20 @@ public final class MasterKey {
 
         byte[] raw = new byte[pwd.getEncoded().length];
         new SecureRandom().nextBytes(raw);
+        SecretKey key = new SecretKeySpec(raw, "AES");
+
+        mEncryptedKey = EncryptedKey.encrypt(pwd, key);
+        mIterations = spec.getIterationCount();
+        mAlgorithm = skf.getAlgorithm();
+        mSalt = spec.getSalt();
+    }
+
+    private MasterKey(PBEKeySpec spec, byte[] raw) throws NoSuchAlgorithmException,
+            IllegalBlockSizeException, InvalidKeyException, BadPaddingException,
+            NoSuchPaddingException, InvalidKeySpecException, IOException {
+        SecretKeyFactory skf = getSecretKeyFactory();
+        SecretKey pwd = skf.generateSecret(spec);
+
         SecretKey key = new SecretKeySpec(raw, "AES");
 
         mEncryptedKey = EncryptedKey.encrypt(pwd, key);
@@ -76,13 +90,7 @@ public final class MasterKey {
             NoSuchPaddingException, NoSuchAlgorithmException, BadPaddingException,
             InvalidKeySpecException, IOException, InvalidKeyException, InvalidAlgorithmParameterException {
         PBEKeySpec newSpec = new PBEKeySpec(newPwd.toCharArray(), oldMk.mSalt, oldMk.mIterations, oldMk.mSalt.length * 8);
-        MasterKey newMk = new MasterKey(newSpec);
-
-        SecretKeyFactory skf = getSecretKeyFactory();
-        SecretKey newPwdSecret = skf.generateSecret(newSpec);
-
-        SecretKey oldSecretKey = oldMk.decrypt(oldPwd);
-        newMk.mEncryptedKey = EncryptedKey.encrypt(newPwdSecret, oldSecretKey);
+        MasterKey newMk = new MasterKey(newSpec, oldMk.decrypt(oldPwd).getEncoded());
         return newMk;
     }
 }
